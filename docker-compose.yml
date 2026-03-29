@@ -1,0 +1,32 @@
+# docker-compose.yml
+# Optional — run the full stack with one command: docker-compose up
+# Requires Docker Desktop installed
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taskvault
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - '5000:5000'
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/taskvault
+      JWT_SECRET: super_secret_jwt_key_change_in_production
+      PORT: 5000
+      NODE_ENV: development
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
